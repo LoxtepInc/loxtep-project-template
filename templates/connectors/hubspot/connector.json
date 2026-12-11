@@ -5,7 +5,7 @@
   "slug": "hubspot",
   "name": "HubSpot Connector",
   "description": "Connect HubSpot CRM for contacts, companies, deals, tickets, and products.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "tags": ["hubspot"],
   "use_cases": ["Connect HubSpot CRM for contacts, companies, deals, tickets, and products."],
   "entity": {
@@ -54,7 +54,7 @@
       "crm.schemas.products.read",
       "oauth"
     ],
-    "version": "1.3.0",
+    "version": "1.4.0",
     "is_beta": false,
     "custom_settings_schema": {
       "oauth_token_url": {
@@ -74,7 +74,19 @@
     },
     "metadata": {
       "template_slug": "hubspot",
-      "oauth_account_display_name_field": "company_name"
+      "oauth_account_display_name_field": "ui_domain",
+      "oauth_post_token_probe": {
+        "url_template": "https://api.hubapi.com/account-info/2026-03/details",
+        "auth_header": "Authorization",
+        "bearer_prefix": true,
+        "response_mappings": {
+          "ui_domain": "uiDomain",
+          "portal_id": "portalId",
+          "currency": "companyCurrency",
+          "time_zone": "timeZone",
+          "utc_offset": "utcOffset"
+        }
+      }
     },
     "created_at": "{{CREATED_AT}}",
     "updated_at": "{{UPDATED_AT}}"
@@ -96,7 +108,7 @@
   },
   "connector_package": {
     "schema_version": 1,
-    "package_version": "1.3.0",
+    "package_version": "1.4.0",
     "use_catalog_runtime": true,
     "description": "HubSpot CRM v3 via CatalogRuntimeConnector. Full sync uses list APIs; incremental sync uses CRM search with last modified filters. Webhook routing maps topic prefixes to entities (payload enrichment is not performed in catalog mode). OAuth refresh posts to connection.custom_settings.oauth_token_url. The default is https://api.hubapi.com/oauth/2026-03/token. https://api.hubapi.com/oauth/v1/token remains a selectable legacy URL until HubSpot removes it on 2027-02-16. A missing oauth_token_url fails refresh. There is no fallback.",
     "follow_up_notes": [
@@ -114,7 +126,7 @@
     "execution_policy": {
       "allowed_host_suffixes": ["hubapi.com"],
       "allowed_path_patterns": [
-        "^/account-info/v3/details$",
+        "^/account-info/2026-03/details$",
         "^/crm/v3/objects/contacts$",
         "^/crm/v3/objects/contacts/search$",
         "^/crm/v3/objects/companies$",
@@ -133,9 +145,9 @@
       "required_field": "portalId",
       "account_info_mapping": {
         "portal_id": "portalId",
-        "hub_id": "hubId",
+        "ui_domain": "uiDomain",
         "time_zone": "timeZone",
-        "currency": "currency",
+        "currency": "companyCurrency",
         "utc_offset": "utcOffset"
       }
     },
