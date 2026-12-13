@@ -1,7 +1,7 @@
 {
   "key": "audience_view_search_customers",
   "name": "Search customers",
-  "description": "POST /app/WebAPI/v2/search — Query.object customer, method search, page via Query.current_page (max page_size 1000). Session cookie from session_auth.",
+  "description": "POST /app/WebAPI/v2/search — Search::object ts_customer, Search::page_size, Query::current_page. Session cookie from session_auth. Returns customer_id only.",
   "version": "1.0.0",
   "type": "action",
   "annotations": { "read_only": true, "destructive": false },
@@ -12,11 +12,11 @@
     "properties": {
       "limit": {
         "type": "number",
-        "description": "Query.page_size (capped at 1000 by Unlimited)."
+        "description": "Search::page_size (capped at 1000 by Unlimited). Query::page_size is not a settable node."
       },
       "page": {
         "type": ["number", "string"],
-        "description": "1-based Query.current_page from sync_plan query_page pagination."
+        "description": "1-based Query::current_page from sync_plan query_page pagination."
       }
     }
   },
@@ -36,18 +36,11 @@
     "omit_empty_json_strings": true,
     "json_body": {
       "set": {
-        "Query": {
-          "object": "customer",
-          "page_size": "{{input.limit}}",
-          "current_page": "{{input.page}}",
-          "ResultMember": {
-            "1": { "Name": "Customer::customer_id", "Order": "1" },
-            "2": { "Name": "Customer::customer_number", "Order": "2" },
-            "3": { "Name": "Customer::Contacts::first_name", "Order": "3" },
-            "4": { "Name": "Customer::Contacts::last_name", "Order": "4" },
-            "5": { "Name": "Customer::Contacts::email", "Order": "5" }
-          }
-        }
+        "Search::object": "ts_customer",
+        "Search::page_size": "{{input.limit}}",
+        "Query::current_page": "{{input.page}}",
+        "Query::ResultMember::1::name": "customer_id",
+        "Query::ResultMember::1::order": "1"
       },
       "actions": [
         {

@@ -100,11 +100,12 @@
     "description": "AudienceView Unlimited WebAPI v2 via CatalogRuntimeConnector. Session login + search BO for customers and orders.",
     "follow_up_notes": [
       "Auth: POST /app/WebAPI/v2/session/authenticateUser with userid, password, optional SET::role; keep cookie name session; errorCode 99 means re-login.",
-      "Bulk ingest uses search (not customer/order load-by-id). ResultMember field paths may need tuning per tenant Registry after the first live response.",
-      "records_path return.Result assumes the documented get Result envelope; confirm against a live host (triads / map vs array).",
-      "api_key query param is optional until a host proves it required.",
-      "Phase 2: performances/gifts via content search; admissions as order associations; non-default role omit-empty on login if empty SET::role is rejected.",
-      "Test connection and sync need a tenant base_url plus WebAPI username/password."
+      "USF host api.secure.bard.org requires api_key on search calls. Search actions send it via query_mapping. The login path still has no query param; USF login succeeded on 2026-12-13 without it.",
+      "Search set uses flat node paths: Search::object (ts_customer or ts_order), Search::page_size, Query::current_page, and Query::ResultMember::1::name plus ::order. Nested Query.object is rejected (error 26). Query::page_size cannot be set (error 21). Query::max_rows overwrites the reported total.",
+      "Live envelope: data.Result is a map of row numbers plus a state key. Member values are objects with standard, input, and display. return is the action acknowledgement, not the rows. The connection probe reads data.Result.",
+      "Catalog sync treats a non-array at records_path as one record. data.Result is not one row per patron until the runtime flattens that map. Do not start ingest on this package yet.",
+      "Phase 2: performances and gifts via content search; admissions as order associations; omit an empty SET::role on login if a host rejects it.",
+      "Test connection needs a tenant base_url, WebAPI userid, password, and api_key. The probe requests one customer_id."
     ],
     "execution_policy": {
       "allowed_hosts_from_connection": ["base_url", "custom_settings.base_url"],
@@ -138,7 +139,7 @@
     },
     "connection_probe": {
       "action_key": "audience_view_search_customers",
-      "records_path": "return",
+      "records_path": "data",
       "required_field": "Result",
       "probe_input": {
         "limit": 1,
@@ -149,7 +150,7 @@
       "entities": {
         "customers": {
           "fetch_action_key": "audience_view_search_customers",
-          "records_path": "return.Result",
+          "records_path": "data.Result",
           "pagination": "query_page",
           "page_query_param": "page",
           "id_field": "customer_id",
@@ -162,7 +163,7 @@
         },
         "orders": {
           "fetch_action_key": "audience_view_search_orders",
-          "records_path": "return.Result",
+          "records_path": "data.Result",
           "pagination": "query_page",
           "page_query_param": "page",
           "id_field": "order_id",
@@ -179,7 +180,7 @@
       "customers": {
         "name": "Customers",
         "record_schema_path": "schemas/entities/customer.schema.json",
-        "description": "Patrons from Unlimited search (object customer). No card or PAN fields.",
+        "description": "Patrons from Unlimited search (Search::object ts_customer). The probe member is customer_id only. No card or PAN fields.",
         "supports_incremental": false,
         "supports_full_sync": true,
         "supports_webhook": false,
@@ -189,7 +190,7 @@
       "orders": {
         "name": "Orders",
         "record_schema_path": "schemas/entities/order.schema.json",
-        "description": "Box-office orders from Unlimited search (object order). No card or PAN fields.",
+        "description": "Box-office orders from Unlimited search (Search::object ts_order). The search member is order_id only. No card or PAN fields.",
         "supports_incremental": false,
         "supports_full_sync": true,
         "supports_webhook": false,
