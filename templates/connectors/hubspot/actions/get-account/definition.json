@@ -13,7 +13,7 @@
     "protocol": "catalog_http_get",
     "method": "GET",
     "base_url_template": "https://api.hubapi.com",
-    "path": "/account-info/v3/details",
+    "path": "/account-info/2026-03/details",
     "static_headers": { "Accept": "application/json" },
     "header_auth": {
       "header": "Authorization",
