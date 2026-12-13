@@ -1,7 +1,7 @@
 {
   "key": "audience_view_search_orders",
   "name": "Search orders",
-  "description": "POST /app/WebAPI/v2/search — Query.object order, method search, page via Query.current_page. Includes OrderAdmission result members when available.",
+  "description": "POST /app/WebAPI/v2/search — Search::object ts_order, Search::page_size, Query::current_page. Returns order_id only.",
   "version": "1.0.0",
   "type": "action",
   "annotations": { "read_only": true, "destructive": false },
@@ -12,11 +12,11 @@
     "properties": {
       "limit": {
         "type": "number",
-        "description": "Query.page_size (capped at 1000 by Unlimited)."
+        "description": "Search::page_size (capped at 1000 by Unlimited). Query::page_size is not a settable node."
       },
       "page": {
         "type": ["number", "string"],
-        "description": "1-based Query.current_page from sync_plan query_page pagination."
+        "description": "1-based Query::current_page from sync_plan query_page pagination."
       }
     }
   },
@@ -36,18 +36,11 @@
     "omit_empty_json_strings": true,
     "json_body": {
       "set": {
-        "Query": {
-          "object": "order",
-          "page_size": "{{input.limit}}",
-          "current_page": "{{input.page}}",
-          "ResultMember": {
-            "1": { "Name": "Order::order_id", "Order": "1" },
-            "2": { "Name": "Order::order_number", "Order": "2" },
-            "3": { "Name": "Order::order_status", "Order": "3" },
-            "4": { "Name": "Order::Customer::customer_number", "Order": "4" },
-            "5": { "Name": "Order::create_date", "Order": "5" }
-          }
-        }
+        "Search::object": "ts_order",
+        "Search::page_size": "{{input.limit}}",
+        "Query::current_page": "{{input.page}}",
+        "Query::ResultMember::1::name": "order_id",
+        "Query::ResultMember::1::order": "1"
       },
       "actions": [
         {
