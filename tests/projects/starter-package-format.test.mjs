@@ -1,9 +1,9 @@
 /**
  * Materialize each non-blank project starter with dummy UUIDs and lint it
- * with @loxtep/sdk 0.11.0. Unresolved placeholders are errors.
+ * with @loxtep/sdk 0.15.10. Unresolved placeholders are errors.
  *
  * SDK location: $LOXTEP_SDK_DIR or /tmp/sdk011/node_modules/@loxtep/sdk
- *   mkdir -p /tmp/sdk011 && cd /tmp/sdk011 && npm i @loxtep/sdk@0.11.0
+ *   mkdir -p /tmp/sdk011 && cd /tmp/sdk011 && npm i @loxtep/sdk@0.15.10
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -60,8 +60,8 @@ function resolveSdkDir() {
     if (existsSync(join(dir, 'dist', 'lib', 'workspace-lint.js'))) return dir;
   }
   throw new Error(
-    'Cannot load @loxtep/sdk 0.11.0. Install it outside the repo with ' +
-      '`mkdir -p /tmp/sdk011 && cd /tmp/sdk011 && npm i @loxtep/sdk@0.11.0` ' +
+    'Cannot load @loxtep/sdk 0.15.10. Install it outside the repo with ' +
+      '`mkdir -p /tmp/sdk011 && cd /tmp/sdk011 && npm i @loxtep/sdk@0.15.10` ' +
       'or set LOXTEP_SDK_DIR to the package root.'
   );
 }
@@ -154,10 +154,10 @@ function replacePlaceholders(value, map, where) {
   return value;
 }
 
-test('materialized project starters pass @loxtep/sdk 0.11.0 lint', async () => {
+test('materialized project starters pass @loxtep/sdk 0.15.10 lint', async () => {
   const sdkDir = resolveSdkDir();
   const pkg = readJson(join(sdkDir, 'package.json'));
-  assert.equal(pkg.version, '0.11.0', `expected @loxtep/sdk 0.11.0, found ${pkg.version}`);
+  assert.equal(pkg.version, '0.15.10', `expected @loxtep/sdk 0.15.10, found ${pkg.version}`);
 
   const require = createRequire(join(sdkDir, 'package.json'));
   const { v5: uuidv5 } = require('uuid');
