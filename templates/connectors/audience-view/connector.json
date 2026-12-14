@@ -5,7 +5,7 @@
   "slug": "audience-view",
   "name": "AudienceView Unlimited",
   "description": "Ingest customers, contacts, orders, performances, admissions and gifts from AudienceView Unlimited WebAPI v2: session login, search by last-change window, backfill then scheduled incremental pulls.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "tags": ["audience-view", "audienceview", "ticketing", "performing-arts"],
   "use_cases": [
     "Backfill AudienceView customers, contacts, orders, performances, admissions and gifts from the earliest record, then pull only changed rows on a schedule."
@@ -37,7 +37,7 @@
     "required_permissions": [
       "Ingestion only. Do not map card numbers, PAN, or other payment secrets."
     ],
-    "version": "1.2.0",
+    "version": "1.2.1",
     "is_beta": true,
     "custom_settings_schema": {
       "base_url": {
@@ -109,7 +109,7 @@
   },
   "connector_package": {
     "schema_version": 1,
-    "package_version": "1.2.0",
+    "package_version": "1.2.1",
     "use_catalog_runtime": true,
     "description": "AudienceView Unlimited WebAPI v2 via CatalogRuntimeConnector. Session login, then window_page search on <object>_audit_time with a saved cursor.",
     "follow_up_notes": [
@@ -119,7 +119,7 @@
       "Envelope: rows are data.Result, a numbered map plus a state key; each field is {standard,input,display}. sync_plan uses records_map numbered and field_value_key standard.",
       "Watermark: <object>_audit_time, a local Mountain time with no zone. window_page walks [cursor, cursor+window_days) windows and pages inside them; the saved cursor is the window start plus the page. Admissions use 3-day windows (2.8M rows changed in 2020).",
       "workflow_runtime catalog_sync: a workflow connection with sync_entity and a schedule runs this package on that schedule. A template change takes effect after the workflow is redeployed. Set backfill_reset_token on a connection to re-run its backfill.",
-      "Contacts come from ts_contact and link to customers by contact_parent_id. Addresses are not searchable by this user (address search objects return 4333); they appear only on a Customer load (get Addresses). Admission search exposes no order id or price on this host.",
+      "Contacts are defined but not bound to any USF connection yet (planned later phase). They come from ts_contact and link to customers by contact_parent_id. Addresses are not searchable by this user (address search objects return 4333); they appear only on a Customer load (get Addresses). Admission search exposes no order id or price on this host.",
       "This WebAPI user cannot search ts_series (4333) or run map loadTotalAvailability (2005)."
     ],
     "execution_policy": {
@@ -295,7 +295,7 @@
       "customers": {
         "name": "Customers",
         "record_schema_path": "schemas/entities/customer.schema.json",
-        "description": "Patron records: id, number, type, class, organization, default contact and address ids, up to three phones with types, communication and marketing preferences, merge ids, active date, last change. People names and emails are on contacts.",
+        "description": "Patron records without contact details: id, number, type, class, organization type, default contact and address ids, merge ids, active date, last change. Names, emails, phones and addresses are not requested here.",
         "supports_incremental": true,
         "supports_full_sync": true,
         "supports_webhook": false,
