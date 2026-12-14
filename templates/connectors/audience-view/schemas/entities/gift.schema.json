@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:gift",
+  "title": "AudienceView gift row",
+  "description": "Gifts: name, amount, last change. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["gift_id"],
+  "properties": {
+    "gift_id": {
+      "type": ["string", "number", "null"]
+    },
+    "gift_name": {
+      "type": ["string", "number", "null"]
+    },
+    "gift_amount": {
+      "type": ["string", "number", "null"]
+    },
+    "gift_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}

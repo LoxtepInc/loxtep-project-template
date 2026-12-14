@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:admission",
+  "title": "AudienceView admission row",
+  "description": "Admissions (tickets): performance id, seat id, ticket number, last change. Search does not expose the order id or price on this host; join through order load later. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["admission_id"],
+  "properties": {
+    "admission_id": {
+      "type": ["string", "number", "null"]
+    },
+    "admission_performance_id": {
+      "type": ["string", "number", "null"]
+    },
+    "admission_seat_id": {
+      "type": ["string", "number", "null"]
+    },
+    "admission_ticket_number": {
+      "type": ["string", "number", "null"]
+    },
+    "admission_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}

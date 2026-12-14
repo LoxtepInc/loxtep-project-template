@@ -1,12 +1,30 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:loxtep:connector:audience-view:entity:customer",
-  "title": "AudienceView customer search row",
-  "description": "Loose row from WebAPI search (object customer). Live Unlimited responses may nest triad values (standard/input/display) or use return.Result maps — adjust ResultMembers after first probe. No card or PAN fields.",
+  "title": "AudienceView customer row",
+  "description": "Patron records without contact details: id, number, type, class, active date, last change. Names, emails, phones and addresses are not requested. Values are the standard part of each WebAPI field.",
   "type": "object",
+  "required": ["customer_id"],
   "properties": {
-    "customer_id": { "type": ["string", "number"] },
-    "customer_number": { "type": ["string", "number"] }
+    "customer_id": {
+      "type": ["string", "number", "null"]
+    },
+    "customer_number": {
+      "type": ["string", "number", "null"]
+    },
+    "customer_type": {
+      "type": ["string", "number", "null"]
+    },
+    "customer_class": {
+      "type": ["string", "number", "null"]
+    },
+    "customer_active_date": {
+      "type": ["string", "number", "null"]
+    },
+    "customer_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
   },
   "additionalProperties": true
 }
