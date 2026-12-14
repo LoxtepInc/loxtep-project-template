@@ -4,11 +4,11 @@
   "catalog_visible": true,
   "slug": "audience-view",
   "name": "AudienceView Unlimited",
-  "description": "Ingest customers, contacts, orders, performances, admissions and gifts from AudienceView Unlimited WebAPI v2: session login, search by last-change window, backfill then scheduled incremental pulls.",
-  "version": "1.2.1",
+  "description": "Ingest customers, contacts, orders, order admissions, order gifts and performances from AudienceView Unlimited WebAPI v2: session login, search by last-change window, backfill then scheduled incremental pulls.",
+  "version": "1.3.0",
   "tags": ["audience-view", "audienceview", "ticketing", "performing-arts"],
   "use_cases": [
-    "Backfill AudienceView customers, contacts, orders, performances, admissions and gifts from the earliest record, then pull only changed rows on a schedule."
+    "Backfill AudienceView customers, contacts, orders, order admissions, order gifts and performances from the earliest record, then pull only changed rows on a schedule."
   ],
   "entity": {
     "connector_id": "{{CONNECTOR_ID}}",
@@ -28,8 +28,8 @@
       "contacts",
       "orders",
       "performances",
-      "admissions",
-      "gifts"
+      "order_admissions",
+      "order_gifts"
     ],
     "supports_webhooks": false,
     "supports_polling": true,
@@ -37,7 +37,7 @@
     "required_permissions": [
       "Ingestion only. Do not map card numbers, PAN, or other payment secrets."
     ],
-    "version": "1.2.1",
+    "version": "1.3.0",
     "is_beta": true,
     "custom_settings_schema": {
       "base_url": {
@@ -71,8 +71,8 @@
               "contacts",
               "orders",
               "performances",
-              "admissions",
-              "gifts"
+              "order_admissions",
+              "order_gifts"
             ],
             "default": "customers"
           }
@@ -109,7 +109,7 @@
   },
   "connector_package": {
     "schema_version": 1,
-    "package_version": "1.2.1",
+    "package_version": "1.3.0",
     "use_catalog_runtime": true,
     "description": "AudienceView Unlimited WebAPI v2 via CatalogRuntimeConnector. Session login, then window_page search on <object>_audit_time with a saved cursor.",
     "follow_up_notes": [
@@ -117,9 +117,9 @@
       "api_key: hosts such as USF require it on search. Sync actions put it in the path template; the connection probe keeps query_mapping.",
       "Search uses flat nodes: Search::object, Search::page_size, Query::current_page, Query::ResultMember::N::name/order, Query::Clause::N::name/type(matchCondition)/oper/value, Query::OrderBy::1::name/order. Query::max_rows is raised to 100000000 because its default of 1000 caps total_records.",
       "Envelope: rows are data.Result, a numbered map plus a state key; each field is {standard,input,display}. sync_plan uses records_map numbered and field_value_key standard.",
-      "Watermark: <object>_audit_time, a local Mountain time with no zone. window_page walks [cursor, cursor+window_days) windows and pages inside them; the saved cursor is the window start plus the page. Admissions use 3-day windows (2.8M rows changed in 2020).",
+      "Watermark: <object>_audit_time, a local Mountain time with no zone. window_page walks [cursor, cursor+window_days) windows and pages inside them; the saved cursor is the window start plus the page. Order admissions use 30-day windows (peak about 171k changes a year, in 2004).",
       "workflow_runtime catalog_sync: a workflow connection with sync_entity and a schedule runs this package on that schedule. A template change takes effect after the workflow is redeployed. Set backfill_reset_token on a connection to re-run its backfill.",
-      "Contacts are defined but not bound to any USF connection yet (planned later phase). They come from ts_contact and link to customers by contact_parent_id. Addresses are not searchable by this user (address search objects return 4333); they appear only on a Customer load (get Addresses). Admission search exposes no order id or price on this host.",
+      "Contacts are defined but not bound to any USF connection yet (planned later phase). They come from ts_contact and link to customers by contact_parent_id. Addresses are not searchable by this user (address search objects return 4333); they appear only on a Customer load (get Addresses). ts_admission is seat inventory (one row per seat per performance, sold or not) and ts_gift is the giving-level catalog; neither is synced. Sales are ts_order_admission and donations are ts_order_gift.",
       "This WebAPI user cannot search ts_series (4333) or run map loadTotalAvailability (2005)."
     ],
     "execution_policy": {
@@ -247,8 +247,8 @@
             "backfill_start": "2020-01-01T00:00:00.000"
           }
         },
-        "admissions": {
-          "fetch_action_key": "audience_view_sync_admissions",
+        "order_admissions": {
+          "fetch_action_key": "audience_view_sync_order_admissions",
           "records_path": "data.Result",
           "records_map": "numbered",
           "field_value_key": "standard",
@@ -256,20 +256,20 @@
           "pagination": "window_page",
           "page_query_param": "page",
           "total_records_path": "data.Query::total_records",
-          "id_field": "admission_id",
-          "cursor_field": "admission_audit_time",
-          "window_days": 3,
+          "id_field": "orderadmission_id",
+          "cursor_field": "orderadmission_audit_time",
+          "window_days": 30,
           "overlap_minutes": 15,
           "window_timezone": "America/Denver",
           "page_size_max": 1000,
           "sync_input_defaults": {
             "page": 1,
             "limit": 1000,
-            "backfill_start": "2019-12-01T00:00:00.000"
+            "backfill_start": "2003-11-01T00:00:00.000"
           }
         },
-        "gifts": {
-          "fetch_action_key": "audience_view_sync_gifts",
+        "order_gifts": {
+          "fetch_action_key": "audience_view_sync_order_gifts",
           "records_path": "data.Result",
           "records_map": "numbered",
           "field_value_key": "standard",
@@ -277,8 +277,8 @@
           "pagination": "window_page",
           "page_query_param": "page",
           "total_records_path": "data.Query::total_records",
-          "id_field": "gift_id",
-          "cursor_field": "gift_audit_time",
+          "id_field": "ordergift_id",
+          "cursor_field": "ordergift_audit_time",
           "window_days": 365,
           "overlap_minutes": 15,
           "window_timezone": "America/Denver",
@@ -286,7 +286,7 @@
           "sync_input_defaults": {
             "page": 1,
             "limit": 1000,
-            "backfill_start": "2020-01-01T00:00:00.000"
+            "backfill_start": "1988-09-01T00:00:00.000"
           }
         }
       }
@@ -332,24 +332,24 @@
         "default_sync_interval_minutes": 1440,
         "max_batch_size": 1000
       },
-      "admissions": {
-        "name": "Admissions",
-        "record_schema_path": "schemas/entities/admission.schema.json",
-        "description": "Admissions (tickets): performance id, seat id, ticket number, last change. Search does not expose the order id or price on this host; join through order load later.",
+      "order_admissions": {
+        "name": "Order admissions",
+        "record_schema_path": "schemas/entities/order-admission.schema.json",
+        "description": "Order admissions (the ticket sale, one sold seat on an order): order, customer, performance, seat inventory id, seat, price type, price zone (price_value_id), hold, bundle, agent, promo code, amount, net, state, resale status, last change.",
         "supports_incremental": true,
         "supports_full_sync": true,
         "supports_webhook": false,
         "default_sync_interval_minutes": 60,
         "max_batch_size": 1000
       },
-      "gifts": {
-        "name": "Gifts",
-        "record_schema_path": "schemas/entities/gift.schema.json",
-        "description": "Gifts: name, amount, last change.",
+      "order_gifts": {
+        "name": "Order gifts",
+        "record_schema_path": "schemas/entities/order-gift.schema.json",
+        "description": "Order gifts (donations and pledges on an order): order, gift catalog id, appeal, type, pledge date and amount, paid amount, receipt amounts, solicitor, renewal date and amount, agent, last change. The donor is the order customer. Fund splits are not searchable; they appear on an order load.",
         "supports_incremental": true,
         "supports_full_sync": true,
         "supports_webhook": false,
-        "default_sync_interval_minutes": 1440,
+        "default_sync_interval_minutes": 60,
         "max_batch_size": 1000
       }
     },
@@ -379,12 +379,12 @@
         "definition_path": "actions/sync-performances/definition.json"
       },
       {
-        "key": "audience_view_sync_admissions",
-        "definition_path": "actions/sync-admissions/definition.json"
+        "key": "audience_view_sync_order_admissions",
+        "definition_path": "actions/sync-order-admissions/definition.json"
       },
       {
-        "key": "audience_view_sync_gifts",
-        "definition_path": "actions/sync-gifts/definition.json"
+        "key": "audience_view_sync_order_gifts",
+        "definition_path": "actions/sync-order-gifts/definition.json"
       }
     ],
     "workflow_runtime": "catalog_sync"

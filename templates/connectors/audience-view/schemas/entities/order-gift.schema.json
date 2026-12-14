@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:ordergift",
+  "title": "AudienceView ordergift row",
+  "description": "Order gifts (donations and pledges on an order): order, gift catalog id, appeal, type, pledge date and amount, paid amount, receipt amounts, solicitor, renewal date and amount, agent, last change. The donor is the order customer. Fund splits are not searchable; they appear on an order load. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["ordergift_id"],
+  "properties": {
+    "ordergift_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_order_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_gift_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_appeal_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_type": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_pledge_date": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_pledge_amount": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_pledge_paid_amount": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_receipt_amount": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_receipted_amount": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_solicitor": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_renewal_date": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_renewal_amount": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_agent_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_order_bundle_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_membership_version_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ordergift_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}
