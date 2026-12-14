@@ -18,6 +18,15 @@
     "customer_class": {
       "type": ["string", "number", "null"]
     },
+    "customer_state": {
+      "type": ["string", "number", "null"]
+    },
+    "customer_price_type_id": {
+      "type": ["string", "number", "null"]
+    },
+    "customer_assigned_association": {
+      "type": ["string", "number", "null"]
+    },
     "customer_organization_type": {
       "type": ["string", "number", "null"]
     },

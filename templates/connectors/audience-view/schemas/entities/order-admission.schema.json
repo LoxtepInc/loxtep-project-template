@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:orderadmission",
+  "title": "AudienceView orderadmission row",
+  "description": "Order admissions (the ticket sale, one sold seat on an order): order, customer, performance, seat inventory id, seat, price type, price zone (price_value_id), hold, bundle, agent, promo code, amount, net, state, resale status, last change. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["orderadmission_id"],
+  "properties": {
+    "orderadmission_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_order_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_customer_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_performance_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_admission_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_seat_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_price_type_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_price_value_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_hold_value_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_order_bundle_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_agent_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_promo_code_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_amount": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_net": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_state": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_resale_status": {
+      "type": ["string", "number", "null"]
+    },
+    "orderadmission_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}

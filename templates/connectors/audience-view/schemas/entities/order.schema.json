@@ -21,6 +21,12 @@
     "order_agent_id": {
       "type": ["string", "number", "null"]
     },
+    "order_association": {
+      "type": ["string", "number", "null"]
+    },
+    "order_assigned_association": {
+      "type": ["string", "number", "null"]
+    },
     "order_active_date": {
       "type": ["string", "number", "null"]
     },
