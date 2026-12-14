@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:loxtep:connector:audience-view:entity:customer",
   "title": "AudienceView customer row",
-  "description": "Patron records: id, number, type, class, organization, default contact and address ids, up to three phones with types, communication and marketing preferences, merge ids, active date, last change. People names and emails are on contacts. Values are the standard part of each WebAPI field.",
+  "description": "Patron records without contact details: id, number, type, class, organization type, default contact and address ids, merge ids, active date, last change. Names, emails, phones and addresses are not requested here. Values are the standard part of each WebAPI field.",
   "type": "object",
   "required": ["customer_id"],
   "properties": {
@@ -21,37 +21,10 @@
     "customer_organization_type": {
       "type": ["string", "number", "null"]
     },
-    "customer_organization_name": {
-      "type": ["string", "number", "null"]
-    },
     "customer_default_contact_id": {
       "type": ["string", "number", "null"]
     },
     "customer_default_address_id": {
-      "type": ["string", "number", "null"]
-    },
-    "customer_phone_type1": {
-      "type": ["string", "number", "null"]
-    },
-    "customer_phone_number1": {
-      "type": ["string", "number", "null"]
-    },
-    "customer_phone_type2": {
-      "type": ["string", "number", "null"]
-    },
-    "customer_phone_number2": {
-      "type": ["string", "number", "null"]
-    },
-    "customer_phone_type3": {
-      "type": ["string", "number", "null"]
-    },
-    "customer_phone_number3": {
-      "type": ["string", "number", "null"]
-    },
-    "customer_communication_preferences": {
-      "type": ["string", "number", "null"]
-    },
-    "customer_marketing_preferences": {
       "type": ["string", "number", "null"]
     },
     "customer_keeper_customer_id": {
