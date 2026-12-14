@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:contact",
+  "title": "AudienceView contact row",
+  "description": "Contacts (people on a customer): parent id (the customer id when parent table is the customer), names, greeting and salutation names, job title, company, email, second e-address, up to three phones, marketing state, last change. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["contact_id"],
+  "properties": {
+    "contact_id": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_parent_id": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_parent_table": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_default_address_id": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_type": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_context_contact_type": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_title": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_first_name": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_middle_initial": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_last_name": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_suffix": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_greeting_name": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_salutation_name": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_publish_name": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_job_title": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_company": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_email": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_e_address1": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_phone_number1": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_phone_number2": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_phone_number3": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_marketing_state": {
+      "type": ["string", "number", "null"]
+    },
+    "contact_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}

@@ -4,11 +4,11 @@
   "catalog_visible": true,
   "slug": "audience-view",
   "name": "AudienceView Unlimited",
-  "description": "Ingest customers, orders, performances, admissions and gifts from AudienceView Unlimited WebAPI v2: session login, search by last-change window, backfill then scheduled incremental pulls.",
-  "version": "1.1.0",
+  "description": "Ingest customers, contacts, orders, performances, admissions and gifts from AudienceView Unlimited WebAPI v2: session login, search by last-change window, backfill then scheduled incremental pulls.",
+  "version": "1.2.0",
   "tags": ["audience-view", "audienceview", "ticketing", "performing-arts"],
   "use_cases": [
-    "Backfill AudienceView customers, orders, performances, admissions and gifts from the earliest record, then pull only changed rows on a schedule."
+    "Backfill AudienceView customers, contacts, orders, performances, admissions and gifts from the earliest record, then pull only changed rows on a schedule."
   ],
   "entity": {
     "connector_id": "{{CONNECTOR_ID}}",
@@ -25,6 +25,7 @@
     "supported_directions": ["inbound"],
     "supported_entities": [
       "customers",
+      "contacts",
       "orders",
       "performances",
       "admissions",
@@ -36,7 +37,7 @@
     "required_permissions": [
       "Ingestion only. Do not map card numbers, PAN, or other payment secrets."
     ],
-    "version": "1.1.0",
+    "version": "1.2.0",
     "is_beta": true,
     "custom_settings_schema": {
       "base_url": {
@@ -67,6 +68,7 @@
             "description": "WebAPI object to sync. One connection per object.",
             "enum": [
               "customers",
+              "contacts",
               "orders",
               "performances",
               "admissions",
@@ -107,7 +109,7 @@
   },
   "connector_package": {
     "schema_version": 1,
-    "package_version": "1.1.0",
+    "package_version": "1.2.0",
     "use_catalog_runtime": true,
     "description": "AudienceView Unlimited WebAPI v2 via CatalogRuntimeConnector. Session login, then window_page search on <object>_audit_time with a saved cursor.",
     "follow_up_notes": [
@@ -117,7 +119,7 @@
       "Envelope: rows are data.Result, a numbered map plus a state key; each field is {standard,input,display}. sync_plan uses records_map numbered and field_value_key standard.",
       "Watermark: <object>_audit_time, a local Mountain time with no zone. window_page walks [cursor, cursor+window_days) windows and pages inside them; the saved cursor is the window start plus the page. Admissions use 3-day windows (2.8M rows changed in 2020).",
       "workflow_runtime catalog_sync: a workflow connection with sync_entity and a schedule runs this package on that schedule. A template change takes effect after the workflow is redeployed. Set backfill_reset_token on a connection to re-run its backfill.",
-      "No customer contact fields (names, emails, phones, addresses) are requested. Admission search exposes no order id or price on this host.",
+      "Contacts come from ts_contact and link to customers by contact_parent_id. Addresses are not searchable by this user (address search objects return 4333); they appear only on a Customer load (get Addresses). Admission search exposes no order id or price on this host.",
       "This WebAPI user cannot search ts_series (4333) or run map loadTotalAvailability (2005)."
     ],
     "execution_policy": {
@@ -173,6 +175,27 @@
           "id_field": "customer_id",
           "cursor_field": "customer_audit_time",
           "window_days": 365,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "contacts": {
+          "fetch_action_key": "audience_view_sync_contacts",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "contact_id",
+          "cursor_field": "contact_audit_time",
+          "window_days": 90,
           "overlap_minutes": 15,
           "window_timezone": "America/Denver",
           "page_size_max": 1000,
@@ -272,7 +295,17 @@
       "customers": {
         "name": "Customers",
         "record_schema_path": "schemas/entities/customer.schema.json",
-        "description": "Patron records without contact details: id, number, type, class, active date, last change. Names, emails, phones and addresses are not requested.",
+        "description": "Patron records: id, number, type, class, organization, default contact and address ids, up to three phones with types, communication and marketing preferences, merge ids, active date, last change. People names and emails are on contacts.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "contacts": {
+        "name": "Contacts",
+        "record_schema_path": "schemas/entities/contact.schema.json",
+        "description": "Contacts (people on a customer): parent id (the customer id when parent table is the customer), names, greeting and salutation names, job title, company, email, second e-address, up to three phones, marketing state, last change.",
         "supports_incremental": true,
         "supports_full_sync": true,
         "supports_webhook": false,
@@ -332,6 +365,10 @@
       {
         "key": "audience_view_sync_customers",
         "definition_path": "actions/sync-customers/definition.json"
+      },
+      {
+        "key": "audience_view_sync_contacts",
+        "definition_path": "actions/sync-contacts/definition.json"
       },
       {
         "key": "audience_view_sync_orders",
