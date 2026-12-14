@@ -4,11 +4,11 @@
   "catalog_visible": true,
   "slug": "audience-view",
   "name": "AudienceView Unlimited",
-  "description": "Ingest customers and orders from AudienceView Unlimited WebAPI v2 via session login and the search business object.",
-  "version": "1.0.0",
+  "description": "Ingest customers, orders, performances, admissions and gifts from AudienceView Unlimited WebAPI v2: session login, search by last-change window, backfill then scheduled incremental pulls.",
+  "version": "1.1.0",
   "tags": ["audience-view", "audienceview", "ticketing", "performing-arts"],
   "use_cases": [
-    "Sync patrons (customers) and box-office orders from an Unlimited WebAPI host into Loxtep."
+    "Backfill AudienceView customers, orders, performances, admissions and gifts from the earliest record, then pull only changed rows on a schedule."
   ],
   "entity": {
     "connector_id": "{{CONNECTOR_ID}}",
@@ -16,21 +16,27 @@
     "project_id": "{{PROJECT_ID}}",
     "connector_type": "audience-view",
     "name": "AudienceView Unlimited",
-    "description": "Unlimited WebAPI v2 session auth (userid/password) and search-based inbound sync for customers and orders.",
+    "description": "Unlimited WebAPI v2 session auth (userid/password) and windowed search sync on <object>_audit_time.",
     "category": "custom",
     "icon_url": "https://www.audienceview.com/favicon.ico",
     "documentation_url": "https://developer.audienceview.com/",
     "auth_type": "basic",
     "oauth_config": null,
     "supported_directions": ["inbound"],
-    "supported_entities": ["customers", "orders"],
+    "supported_entities": [
+      "customers",
+      "orders",
+      "performances",
+      "admissions",
+      "gifts"
+    ],
     "supports_webhooks": false,
     "supports_polling": true,
     "required_scopes": null,
     "required_permissions": [
       "Ingestion only. Do not map card numbers, PAN, or other payment secrets."
     ],
-    "version": "1.0.0",
+    "version": "1.1.0",
     "is_beta": true,
     "custom_settings_schema": {
       "base_url": {
@@ -45,7 +51,7 @@
       },
       "api_key": {
         "type": "string",
-        "help": "Optional api_key query parameter shown on entity URLs in the developer docs. Omit unless your host requires it.",
+        "help": "api_key query parameter. Required by hosts such as USF; sent on every search call.",
         "x-direction": "connection",
         "x-secret": true
       }
@@ -58,8 +64,14 @@
         "fields": {
           "sync_entity": {
             "type": "string",
-            "description": "WebAPI search object to sync.",
-            "enum": ["customers", "orders"],
+            "description": "WebAPI object to sync. One connection per object.",
+            "enum": [
+              "customers",
+              "orders",
+              "performances",
+              "admissions",
+              "gifts"
+            ],
             "default": "customers"
           }
         }
@@ -95,17 +107,18 @@
   },
   "connector_package": {
     "schema_version": 1,
-    "package_version": "1.0.0",
+    "package_version": "1.1.0",
     "use_catalog_runtime": true,
-    "description": "AudienceView Unlimited WebAPI v2 via CatalogRuntimeConnector. Session login + search BO for customers and orders.",
+    "description": "AudienceView Unlimited WebAPI v2 via CatalogRuntimeConnector. Session login, then window_page search on <object>_audit_time with a saved cursor.",
     "follow_up_notes": [
-      "Auth: POST /app/WebAPI/v2/session/authenticateUser with userid, password, optional SET::role; keep cookie name session; errorCode 99 means re-login.",
-      "USF host api.secure.bard.org requires api_key on search calls. Search actions send it via query_mapping. The login path still has no query param; USF login succeeded on 2026-12-13 without it.",
-      "Search set uses flat node paths: Search::object (ts_customer or ts_order), Search::page_size, Query::current_page, and Query::ResultMember::1::name plus ::order. Nested Query.object is rejected (error 26). Query::page_size cannot be set (error 21). Query::max_rows overwrites the reported total.",
-      "Live envelope: data.Result is a map of row numbers plus a state key. Member values are objects with standard, input, and display. return is the action acknowledgement, not the rows. The connection probe reads data.Result.",
-      "Catalog sync treats a non-array at records_path as one record. data.Result is not one row per patron until the runtime flattens that map. Do not start ingest on this package yet.",
-      "Phase 2: performances and gifts via content search; admissions as order associations; omit an empty SET::role on login if a host rejects it.",
-      "Test connection needs a tenant base_url, WebAPI userid, password, and api_key. The probe requests one customer_id."
+      "Auth: POST /app/WebAPI/v2/session/authenticateUser with userid, password, optional SET::role; cookie session; errorCode 99 means re-login.",
+      "api_key: hosts such as USF require it on search. Sync actions put it in the path template; the connection probe keeps query_mapping.",
+      "Search uses flat nodes: Search::object, Search::page_size, Query::current_page, Query::ResultMember::N::name/order, Query::Clause::N::name/type(matchCondition)/oper/value, Query::OrderBy::1::name/order. Query::max_rows is raised to 100000000 because its default of 1000 caps total_records.",
+      "Envelope: rows are data.Result, a numbered map plus a state key; each field is {standard,input,display}. sync_plan uses records_map numbered and field_value_key standard.",
+      "Watermark: <object>_audit_time, a local Mountain time with no zone. window_page walks [cursor, cursor+window_days) windows and pages inside them; the saved cursor is the window start plus the page. Admissions use 3-day windows (2.8M rows changed in 2020).",
+      "workflow_runtime catalog_sync: a workflow connection with sync_entity and a schedule runs this package on that schedule. A template change takes effect after the workflow is redeployed. Set backfill_reset_token on a connection to re-run its backfill.",
+      "No customer contact fields (names, emails, phones, addresses) are requested. Admission search exposes no order id or price on this host.",
+      "This WebAPI user cannot search ts_series (4333) or run map loadTotalAvailability (2005)."
     ],
     "execution_policy": {
       "allowed_hosts_from_connection": ["base_url", "custom_settings.base_url"],
@@ -149,29 +162,108 @@
     "sync_plan": {
       "entities": {
         "customers": {
-          "fetch_action_key": "audience_view_search_customers",
+          "fetch_action_key": "audience_view_sync_customers",
           "records_path": "data.Result",
-          "pagination": "query_page",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
           "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
           "id_field": "customer_id",
-          "cursor_field": "customer_id",
-          "fetch_limit_cap": 100,
+          "cursor_field": "customer_audit_time",
+          "window_days": 365,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
           "sync_input_defaults": {
             "page": 1,
-            "limit": 100
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
           }
         },
         "orders": {
-          "fetch_action_key": "audience_view_search_orders",
+          "fetch_action_key": "audience_view_sync_orders",
           "records_path": "data.Result",
-          "pagination": "query_page",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
           "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
           "id_field": "order_id",
-          "cursor_field": "order_id",
-          "fetch_limit_cap": 100,
+          "cursor_field": "order_audit_time",
+          "window_days": 60,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
           "sync_input_defaults": {
             "page": 1,
-            "limit": 100
+            "limit": 1000,
+            "backfill_start": "1988-01-01T00:00:00.000"
+          }
+        },
+        "performances": {
+          "fetch_action_key": "audience_view_sync_performances",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "performance_id",
+          "cursor_field": "performance_audit_time",
+          "window_days": 180,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "2020-01-01T00:00:00.000"
+          }
+        },
+        "admissions": {
+          "fetch_action_key": "audience_view_sync_admissions",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "admission_id",
+          "cursor_field": "admission_audit_time",
+          "window_days": 3,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "2019-12-01T00:00:00.000"
+          }
+        },
+        "gifts": {
+          "fetch_action_key": "audience_view_sync_gifts",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "gift_id",
+          "cursor_field": "gift_audit_time",
+          "window_days": 365,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "2020-01-01T00:00:00.000"
           }
         }
       }
@@ -180,22 +272,52 @@
       "customers": {
         "name": "Customers",
         "record_schema_path": "schemas/entities/customer.schema.json",
-        "description": "Patrons from Unlimited search (Search::object ts_customer). The probe member is customer_id only. No card or PAN fields.",
-        "supports_incremental": false,
+        "description": "Patron records without contact details: id, number, type, class, active date, last change. Names, emails, phones and addresses are not requested.",
+        "supports_incremental": true,
         "supports_full_sync": true,
         "supports_webhook": false,
-        "default_sync_interval_minutes": 30,
-        "max_batch_size": 100
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
       },
       "orders": {
         "name": "Orders",
         "record_schema_path": "schemas/entities/order.schema.json",
-        "description": "Box-office orders from Unlimited search (Search::object ts_order). The search member is order_id only. No card or PAN fields.",
-        "supports_incremental": false,
+        "description": "Box-office orders: ids, customer id, type, agent, dates, and money rollups (admission net, bundle net, grand total, paid, due). No card or payment secrets.",
+        "supports_incremental": true,
         "supports_full_sync": true,
         "supports_webhook": false,
-        "default_sync_interval_minutes": 30,
-        "max_batch_size": 100
+        "default_sync_interval_minutes": 60,
+        "max_batch_size": 1000
+      },
+      "performances": {
+        "name": "Performances",
+        "record_schema_path": "schemas/entities/performance.schema.json",
+        "description": "Performances: name, series name, venue id, state, start and end dates, last change.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "admissions": {
+        "name": "Admissions",
+        "record_schema_path": "schemas/entities/admission.schema.json",
+        "description": "Admissions (tickets): performance id, seat id, ticket number, last change. Search does not expose the order id or price on this host; join through order load later.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 60,
+        "max_batch_size": 1000
+      },
+      "gifts": {
+        "name": "Gifts",
+        "record_schema_path": "schemas/entities/gift.schema.json",
+        "description": "Gifts: name, amount, last change.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
       }
     },
     "actions": [
@@ -206,7 +328,28 @@
       {
         "key": "audience_view_search_orders",
         "definition_path": "actions/search-orders/definition.json"
+      },
+      {
+        "key": "audience_view_sync_customers",
+        "definition_path": "actions/sync-customers/definition.json"
+      },
+      {
+        "key": "audience_view_sync_orders",
+        "definition_path": "actions/sync-orders/definition.json"
+      },
+      {
+        "key": "audience_view_sync_performances",
+        "definition_path": "actions/sync-performances/definition.json"
+      },
+      {
+        "key": "audience_view_sync_admissions",
+        "definition_path": "actions/sync-admissions/definition.json"
+      },
+      {
+        "key": "audience_view_sync_gifts",
+        "definition_path": "actions/sync-gifts/definition.json"
       }
-    ]
+    ],
+    "workflow_runtime": "catalog_sync"
   }
 }

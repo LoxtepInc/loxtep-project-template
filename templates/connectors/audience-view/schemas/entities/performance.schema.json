@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:performance",
+  "title": "AudienceView performance row",
+  "description": "Performances: name, series name, venue id, state, start and end dates, last change. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["performance_id"],
+  "properties": {
+    "performance_id": {
+      "type": ["string", "number", "null"]
+    },
+    "performance_name": {
+      "type": ["string", "number", "null"]
+    },
+    "performance_short_description": {
+      "type": ["string", "number", "null"]
+    },
+    "performance_series_name": {
+      "type": ["string", "number", "null"]
+    },
+    "performance_venue_id": {
+      "type": ["string", "number", "null"]
+    },
+    "performance_state": {
+      "type": ["string", "number", "null"]
+    },
+    "performance_start_date": {
+      "type": ["string", "number", "null"]
+    },
+    "performance_end_date": {
+      "type": ["string", "number", "null"]
+    },
+    "performance_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}

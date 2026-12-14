@@ -1,12 +1,57 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:loxtep:connector:audience-view:entity:order",
-  "title": "AudienceView order search row",
-  "description": "Loose row from WebAPI search (object order). Live Unlimited responses may nest triad values or use return.Result maps — adjust ResultMembers after first probe. No card or PAN fields.",
+  "title": "AudienceView order row",
+  "description": "Box-office orders: ids, customer id, type, agent, dates, and money rollups (admission net, bundle net, grand total, paid, due). No card or payment secrets. Values are the standard part of each WebAPI field.",
   "type": "object",
+  "required": ["order_id"],
   "properties": {
-    "order_id": { "type": ["string", "number"] },
-    "order_number": { "type": ["string", "number"] }
+    "order_id": {
+      "type": ["string", "number", "null"]
+    },
+    "order_number": {
+      "type": ["string", "number", "null"]
+    },
+    "order_customer_id": {
+      "type": ["string", "number", "null"]
+    },
+    "order_type": {
+      "type": ["string", "number", "null"]
+    },
+    "order_agent_id": {
+      "type": ["string", "number", "null"]
+    },
+    "order_active_date": {
+      "type": ["string", "number", "null"]
+    },
+    "order_invoice_date": {
+      "type": ["string", "number", "null"]
+    },
+    "order_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    },
+    "order_admission_net": {
+      "type": ["string", "number", "null"]
+    },
+    "order_bundle_net": {
+      "type": ["string", "number", "null"]
+    },
+    "order_grand_total": {
+      "type": ["string", "number", "null"]
+    },
+    "order_payment_total": {
+      "type": ["string", "number", "null"]
+    },
+    "order_due": {
+      "type": ["string", "number", "null"]
+    },
+    "order_deposit_due_date": {
+      "type": ["string", "number", "null"]
+    },
+    "order_balance_due_date": {
+      "type": ["string", "number", "null"]
+    }
   },
   "additionalProperties": true
 }
