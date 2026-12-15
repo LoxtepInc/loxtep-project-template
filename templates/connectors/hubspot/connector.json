@@ -5,7 +5,7 @@
   "slug": "hubspot",
   "name": "HubSpot Connector",
   "description": "Connect HubSpot CRM for contacts, companies, deals, tickets, and products.",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "tags": ["hubspot"],
   "use_cases": ["Connect HubSpot CRM for contacts, companies, deals, tickets, and products."],
   "entity": {
@@ -31,7 +31,6 @@
         "crm.schemas.companies.read",
         "crm.schemas.deals.read",
         "crm.schemas.tickets.read",
-        "crm.schemas.products.read",
         "oauth"
       ],
       "response_type": "code",
@@ -51,10 +50,9 @@
       "crm.schemas.companies.read",
       "crm.schemas.deals.read",
       "crm.schemas.tickets.read",
-      "crm.schemas.products.read",
       "oauth"
     ],
-    "version": "1.4.0",
+    "version": "1.4.1",
     "is_beta": false,
     "custom_settings_schema": {
       "oauth_token_url": {
@@ -108,7 +106,7 @@
   },
   "connector_package": {
     "schema_version": 1,
-    "package_version": "1.4.0",
+    "package_version": "1.4.1",
     "use_catalog_runtime": true,
     "description": "HubSpot CRM v3 via CatalogRuntimeConnector. Full sync uses list APIs; incremental sync uses CRM search with last modified filters. Webhook routing maps topic prefixes to entities (payload enrichment is not performed in catalog mode). OAuth refresh posts to connection.custom_settings.oauth_token_url. The default is https://api.hubapi.com/oauth/2026-03/token. https://api.hubapi.com/oauth/v1/token remains a selectable legacy URL until HubSpot removes it on 2027-02-16. A missing oauth_token_url fails refresh. There is no fallback.",
     "follow_up_notes": [
