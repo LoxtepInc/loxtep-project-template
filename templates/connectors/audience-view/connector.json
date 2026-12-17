@@ -5,7 +5,7 @@
   "slug": "audience-view",
   "name": "AudienceView Unlimited",
   "description": "Ingest customers, contacts, orders, order admissions, order gifts and performances from AudienceView Unlimited WebAPI v2: session login, search by last-change window, backfill then scheduled incremental pulls.",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "tags": ["audience-view", "audienceview", "ticketing", "performing-arts"],
   "use_cases": [
     "Backfill AudienceView customers, contacts, orders, order admissions, order gifts and performances from the earliest record, then pull only changed rows on a schedule."
@@ -37,7 +37,7 @@
     "required_permissions": [
       "Ingestion only. Do not map card numbers, PAN, or other payment secrets."
     ],
-    "version": "1.3.1",
+    "version": "1.3.2",
     "is_beta": true,
     "custom_settings_schema": {
       "base_url": {
@@ -109,12 +109,12 @@
   },
   "connector_package": {
     "schema_version": 1,
-    "package_version": "1.3.1",
+    "package_version": "1.3.2",
     "use_catalog_runtime": true,
     "description": "AudienceView Unlimited WebAPI v2 via CatalogRuntimeConnector. Session login, then window_page search on <object>_audit_time with a saved cursor.",
     "follow_up_notes": [
       "Auth: POST /app/WebAPI/v2/session/authenticateUser with userid, password, optional SET::role; cookie session; errorCode 99 means re-login.",
-      "api_key: hosts such as USF require it on search. Sync actions put it in the path template; the connection probe keeps query_mapping.",
+      "api_key: USF's host requires it on every call, including session/authenticateUser (a login without it returns 403 Unauthorized, enforced from 2026-12-14). The login path and every sync action put it in the path template; the connection probe keeps query_mapping.",
       "Search uses flat nodes: Search::object, Search::page_size, Query::current_page, Query::ResultMember::N::name/order, Query::Clause::N::name/type(matchCondition)/oper/value, Query::OrderBy::1::name/order. Query::max_rows is raised to 100000000 because its default of 1000 caps total_records.",
       "Envelope: rows are data.Result, a numbered map plus a state key; each field is {standard,input,display}. sync_plan uses records_map numbered and field_value_key standard.",
       "Watermark: <object>_audit_time, a local Mountain time with no zone. window_page walks [cursor, cursor+window_days) windows and pages inside them; the saved cursor is the window start plus the page. Order admissions use 30-day windows (peak about 171k changes a year, in 2004) and 250-row pages: 1000-row pages made USF's host return Cloudflare 502s during backfill.",
@@ -134,7 +134,7 @@
       "login": {
         "method": "POST",
         "base_url_template": "{{connection.base_url}}",
-        "path": "/app/WebAPI/v2/session/authenticateUser",
+        "path": "/app/WebAPI/v2/session/authenticateUser?api_key={{connection.custom_settings.api_key}}",
         "static_headers": {
           "Accept": "application/json",
           "Content-Type": "application/json"
