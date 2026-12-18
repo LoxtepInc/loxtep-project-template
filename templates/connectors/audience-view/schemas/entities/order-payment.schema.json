@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:order-payment",
+  "title": "AudienceView order payments row",
+  "description": "Payments and refunds on an order: payment method, transaction type (0 payment, 1 refund). Amounts are not search fields. No card data. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["orderpayment_id"],
+  "properties": {
+    "orderpayment_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderpayment_order_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderpayment_paymentmethod_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderpayment_payment_transaction_type": {
+      "type": ["string", "number", "null"]
+    },
+    "orderpayment_due_date": {
+      "type": ["string", "number", "null"]
+    },
+    "orderpayment_state": {
+      "type": ["string", "number", "null"]
+    },
+    "orderpayment_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}

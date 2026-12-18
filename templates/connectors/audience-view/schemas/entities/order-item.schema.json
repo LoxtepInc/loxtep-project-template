@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:order-item",
+  "title": "AudienceView order items row",
+  "description": "Miscellaneous item lines on an order: item, type, amount, net, promo code. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["orderitem_id"],
+  "properties": {
+    "orderitem_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderitem_order_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderitem_miscellaneous_item_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderitem_type": {
+      "type": ["string", "number", "null"]
+    },
+    "orderitem_amount": {
+      "type": ["string", "number", "null"]
+    },
+    "orderitem_net": {
+      "type": ["string", "number", "null"]
+    },
+    "orderitem_promo_code_id": {
+      "type": ["string", "number", "null"]
+    },
+    "orderitem_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}

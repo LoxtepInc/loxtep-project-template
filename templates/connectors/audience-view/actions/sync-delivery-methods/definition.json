@@ -1,0 +1,82 @@
+{
+  "key": "audience_view_sync_delivery_methods",
+  "name": "Sync delivery methods by last change",
+  "description": "POST /app/WebAPI/v2/search: ts_delivery_method rows with deliverymethod_audit_time in [window_start_iso, window_end_iso), ascending, one page. Used by sync_plan window_page.",
+  "version": "1.0.0",
+  "type": "action",
+  "annotations": {
+    "read_only": true,
+    "destructive": false
+  },
+  "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": true,
+    "required": ["window_start_iso", "window_end_iso"],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Search::page_size (1-1000)."
+      },
+      "page": {
+        "type": ["number", "string"],
+        "description": "1-based Query::current_page within the window."
+      },
+      "window_start_iso": {
+        "type": "string",
+        "description": "Inclusive lower bound, local Mountain wall clock, no zone (YYYY-MM-DDTHH:mm:ss.SSS)."
+      },
+      "window_end_iso": {
+        "type": "string",
+        "description": "Exclusive upper bound, same format."
+      }
+    }
+  },
+  "execution": {
+    "protocol": "catalog_http_post",
+    "method": "POST",
+    "base_url_template": "{{connection.base_url}}",
+    "path": "/app/WebAPI/v2/search?api_key={{connection.custom_settings.api_key}}",
+    "static_headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json"
+    },
+    "omit_empty_json_strings": true,
+    "json_body": {
+      "set": {
+        "Search::object": "ts_delivery_method",
+        "Search::page_size": "{{input.limit}}",
+        "Query::current_page": "{{input.page}}",
+        "Query::max_rows": "100000000",
+        "Query::Clause::1::name": "deliverymethod_audit_time",
+        "Query::Clause::1::type": "matchCondition",
+        "Query::Clause::1::oper": ">=",
+        "Query::Clause::1::value": "{{input.window_start_iso}}",
+        "Query::Clause::2::name": "deliverymethod_audit_time",
+        "Query::Clause::2::type": "matchCondition",
+        "Query::Clause::2::oper": "<",
+        "Query::Clause::2::value": "{{input.window_end_iso}}",
+        "Query::OrderBy::1::name": "deliverymethod_audit_time",
+        "Query::OrderBy::1::order": "1",
+        "Query::ResultMember::1::name": "deliverymethod_id",
+        "Query::ResultMember::1::order": "1",
+        "Query::ResultMember::2::name": "deliverymethod_name",
+        "Query::ResultMember::2::order": "2",
+        "Query::ResultMember::3::name": "deliverymethod_description",
+        "Query::ResultMember::3::order": "3",
+        "Query::ResultMember::4::name": "deliverymethod_type",
+        "Query::ResultMember::4::order": "4",
+        "Query::ResultMember::5::name": "deliverymethod_audit_time",
+        "Query::ResultMember::5::order": "5"
+      },
+      "actions": [
+        {
+          "method": "search",
+          "acceptWarnings": [4276]
+        }
+      ],
+      "get": ["Query::total_records", "Result"],
+      "release": "Object"
+    }
+  }
+}

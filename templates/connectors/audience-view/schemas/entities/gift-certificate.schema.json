@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:gift-certificate",
+  "title": "AudienceView gift certificates row",
+  "description": "Gift certificates / stored value: order, type, amount, balance. Certificate numbers are not requested. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["gift_certificate_id"],
+  "properties": {
+    "gift_certificate_id": {
+      "type": ["string", "number", "null"]
+    },
+    "gift_certificate_order_id": {
+      "type": ["string", "number", "null"]
+    },
+    "gift_certificate_type": {
+      "type": ["string", "number", "null"]
+    },
+    "gift_certificate_amount": {
+      "type": ["string", "number", "null"]
+    },
+    "gift_certificate_balance": {
+      "type": ["string", "number", "null"]
+    },
+    "gift_certificate_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}
