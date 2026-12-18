@@ -4,8 +4,8 @@
   "catalog_visible": true,
   "slug": "audience-view",
   "name": "AudienceView Unlimited",
-  "description": "Ingest customers, contacts, orders, order admissions, order gifts and performances from AudienceView Unlimited WebAPI v2: session login, search by last-change window, backfill then scheduled incremental pulls.",
-  "version": "1.3.2",
+  "description": "Ingest every AudienceView Unlimited WebAPI v2 object the API user can search: patrons, orders, ticket sales, donations, performances, tickets, payments, charges, items, receipts, gift certificates, seat inventory and reference catalogs. Session login, search by last-change window, backfill then scheduled incremental pulls.",
+  "version": "1.4.0",
   "tags": ["audience-view", "audienceview", "ticketing", "performing-arts"],
   "use_cases": [
     "Backfill AudienceView customers, contacts, orders, order admissions, order gifts and performances from the earliest record, then pull only changed rows on a schedule."
@@ -29,7 +29,25 @@
       "orders",
       "performances",
       "order_admissions",
-      "order_gifts"
+      "order_gifts",
+      "price_types",
+      "venues",
+      "gift_levels",
+      "appeals",
+      "funds",
+      "memberships",
+      "payment_methods",
+      "delivery_methods",
+      "miscellaneous_items",
+      "bundles",
+      "articles",
+      "tickets",
+      "order_payments",
+      "order_charges",
+      "order_items",
+      "receipts",
+      "gift_certificates",
+      "seat_inventory"
     ],
     "supports_webhooks": false,
     "supports_polling": true,
@@ -37,7 +55,7 @@
     "required_permissions": [
       "Ingestion only. Do not map card numbers, PAN, or other payment secrets."
     ],
-    "version": "1.3.2",
+    "version": "1.4.0",
     "is_beta": true,
     "custom_settings_schema": {
       "base_url": {
@@ -72,7 +90,25 @@
               "orders",
               "performances",
               "order_admissions",
-              "order_gifts"
+              "order_gifts",
+              "price_types",
+              "venues",
+              "gift_levels",
+              "appeals",
+              "funds",
+              "memberships",
+              "payment_methods",
+              "delivery_methods",
+              "miscellaneous_items",
+              "bundles",
+              "articles",
+              "tickets",
+              "order_payments",
+              "order_charges",
+              "order_items",
+              "receipts",
+              "gift_certificates",
+              "seat_inventory"
             ],
             "default": "customers"
           }
@@ -109,7 +145,7 @@
   },
   "connector_package": {
     "schema_version": 1,
-    "package_version": "1.3.2",
+    "package_version": "1.4.0",
     "use_catalog_runtime": true,
     "description": "AudienceView Unlimited WebAPI v2 via CatalogRuntimeConnector. Session login, then window_page search on <object>_audit_time with a saved cursor.",
     "follow_up_notes": [
@@ -120,7 +156,8 @@
       "Watermark: <object>_audit_time, a local Mountain time with no zone. window_page walks [cursor, cursor+window_days) windows and pages inside them; the saved cursor is the window start plus the page. Order admissions use 30-day windows (peak about 171k changes a year, in 2004) and 250-row pages: 1000-row pages made USF's host return Cloudflare 502s during backfill.",
       "workflow_runtime catalog_sync: a workflow connection with sync_entity and a schedule runs this package on that schedule. A template change takes effect after the workflow is redeployed. Set backfill_reset_token on a connection to re-run its backfill.",
       "Contacts are defined but not bound to any USF connection yet (planned later phase). They come from ts_contact and link to customers by contact_parent_id. Addresses are not searchable by this user (address search objects return 4333); they appear only on a Customer load (get Addresses). ts_admission is seat inventory (one row per seat per performance, sold or not) and ts_gift is the giving-level catalog; neither is synced. Sales are ts_order_admission and donations are ts_order_gift.",
-      "This WebAPI user cannot search ts_series (4333) or run map loadTotalAvailability (2005)."
+      "This WebAPI user cannot search ts_series (4333) or run map loadTotalAvailability (2005).",
+      "1.4.0 adds every object this WebAPI user can search: tickets, order payments, order charges, order items, receipts, gift certificates, seat inventory (ts_admission), and the price type, venue, gift level, appeal, fund, membership, payment method, delivery method, miscellaneous item, bundle and article catalogs. Ticket barcodes and gift certificate numbers are not requested. Blocked for this user (4333): price zones, hold values, promo codes, seats, series, agents. Seat labels, fund splits, payment amounts and program names exist only on record loads (order / program), which window_page search does not cover."
     ],
     "execution_policy": {
       "allowed_hosts_from_connection": ["base_url", "custom_settings.base_url"],
@@ -288,6 +325,384 @@
             "limit": 1000,
             "backfill_start": "1988-09-01T00:00:00.000"
           }
+        },
+        "price_types": {
+          "fetch_action_key": "audience_view_sync_price_types",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "price_type_id",
+          "cursor_field": "price_type_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "venues": {
+          "fetch_action_key": "audience_view_sync_venues",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "venue_id",
+          "cursor_field": "venue_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "gift_levels": {
+          "fetch_action_key": "audience_view_sync_gift_levels",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "gift_id",
+          "cursor_field": "gift_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "appeals": {
+          "fetch_action_key": "audience_view_sync_appeals",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "appeal_id",
+          "cursor_field": "appeal_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "funds": {
+          "fetch_action_key": "audience_view_sync_funds",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "fund_id",
+          "cursor_field": "fund_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "memberships": {
+          "fetch_action_key": "audience_view_sync_memberships",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "membership_id",
+          "cursor_field": "membership_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "payment_methods": {
+          "fetch_action_key": "audience_view_sync_payment_methods",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "paymentmethod_id",
+          "cursor_field": "paymentmethod_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "delivery_methods": {
+          "fetch_action_key": "audience_view_sync_delivery_methods",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "deliverymethod_id",
+          "cursor_field": "deliverymethod_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "miscellaneous_items": {
+          "fetch_action_key": "audience_view_sync_miscellaneous_items",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "miscellaneousitem_id",
+          "cursor_field": "miscellaneousitem_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "bundles": {
+          "fetch_action_key": "audience_view_sync_bundles",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "bundle_id",
+          "cursor_field": "bundle_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "articles": {
+          "fetch_action_key": "audience_view_sync_articles",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "article_id",
+          "cursor_field": "article_audit_time",
+          "window_days": 3650,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1969-01-01T00:00:00.000"
+          }
+        },
+        "tickets": {
+          "fetch_action_key": "audience_view_sync_tickets",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "ticket_id",
+          "cursor_field": "ticket_audit_time",
+          "window_days": 30,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 500,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 500,
+            "backfill_start": "2003-11-01T00:00:00.000"
+          }
+        },
+        "order_payments": {
+          "fetch_action_key": "audience_view_sync_order_payments",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "orderpayment_id",
+          "cursor_field": "orderpayment_audit_time",
+          "window_days": 60,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1988-01-01T00:00:00.000"
+          }
+        },
+        "order_charges": {
+          "fetch_action_key": "audience_view_sync_order_charges",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "ordercharge_id",
+          "cursor_field": "ordercharge_audit_time",
+          "window_days": 30,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 500,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 500,
+            "backfill_start": "1988-01-01T00:00:00.000"
+          }
+        },
+        "order_items": {
+          "fetch_action_key": "audience_view_sync_order_items",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "orderitem_id",
+          "cursor_field": "orderitem_audit_time",
+          "window_days": 365,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1988-01-01T00:00:00.000"
+          }
+        },
+        "receipts": {
+          "fetch_action_key": "audience_view_sync_receipts",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "receipt_id",
+          "cursor_field": "receipt_audit_time",
+          "window_days": 365,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1988-01-01T00:00:00.000"
+          }
+        },
+        "gift_certificates": {
+          "fetch_action_key": "audience_view_sync_gift_certificates",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "gift_certificate_id",
+          "cursor_field": "gift_certificate_audit_time",
+          "window_days": 365,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 1000,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 1000,
+            "backfill_start": "1988-01-01T00:00:00.000"
+          }
+        },
+        "seat_inventory": {
+          "fetch_action_key": "audience_view_sync_seat_inventory",
+          "records_path": "data.Result",
+          "records_map": "numbered",
+          "field_value_key": "standard",
+          "unwrap_single_item_lists": true,
+          "pagination": "window_page",
+          "page_query_param": "page",
+          "total_records_path": "data.Query::total_records",
+          "id_field": "admission_id",
+          "cursor_field": "admission_audit_time",
+          "window_days": 7,
+          "overlap_minutes": 15,
+          "window_timezone": "America/Denver",
+          "page_size_max": 500,
+          "sync_input_defaults": {
+            "page": 1,
+            "limit": 500,
+            "backfill_start": "2003-11-01T00:00:00.000"
+          }
         }
       }
     },
@@ -351,6 +766,186 @@
         "supports_webhook": false,
         "default_sync_interval_minutes": 60,
         "max_batch_size": 1000
+      },
+      "price_types": {
+        "name": "Price types",
+        "record_schema_path": "schemas/entities/price-type.schema.json",
+        "description": "Price type catalog: name, description, group.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "venues": {
+        "name": "Venues",
+        "record_schema_path": "schemas/entities/venue.schema.json",
+        "description": "Venue catalog: name and descriptions.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "gift_levels": {
+        "name": "Gift levels",
+        "record_schema_path": "schemas/entities/gift-level.schema.json",
+        "description": "Gift catalog (giving levels sold as items), not donations.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "appeals": {
+        "name": "Appeals",
+        "record_schema_path": "schemas/entities/appeal.schema.json",
+        "description": "Appeal catalog: name, descriptions, program id, cost.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "funds": {
+        "name": "Funds",
+        "record_schema_path": "schemas/entities/fund.schema.json",
+        "description": "Fund catalog: name, description, GL code.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "memberships": {
+        "name": "Memberships",
+        "record_schema_path": "schemas/entities/membership.schema.json",
+        "description": "Membership catalog: name, description, type.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "payment_methods": {
+        "name": "Payment methods",
+        "record_schema_path": "schemas/entities/payment-method.schema.json",
+        "description": "Payment method catalog: name, type, GL code, gateway.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "delivery_methods": {
+        "name": "Delivery methods",
+        "record_schema_path": "schemas/entities/delivery-method.schema.json",
+        "description": "Delivery method catalog.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "miscellaneous_items": {
+        "name": "Miscellaneous items",
+        "record_schema_path": "schemas/entities/miscellaneous-item.schema.json",
+        "description": "Miscellaneous item catalog (merchandise, parking, fees sold as items).",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "bundles": {
+        "name": "Bundles",
+        "record_schema_path": "schemas/entities/bundle.schema.json",
+        "description": "Bundle catalog.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "articles": {
+        "name": "Articles",
+        "record_schema_path": "schemas/entities/article.schema.json",
+        "description": "Web content article catalog: name, type, state.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 1440,
+        "max_batch_size": 1000
+      },
+      "tickets": {
+        "name": "Tickets",
+        "record_schema_path": "schemas/entities/ticket.schema.json",
+        "description": "Printed or scanned tickets: order, performance, price type, seat, status, scan (taken) date, ticket number. Barcodes are not requested.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 60,
+        "max_batch_size": 500
+      },
+      "order_payments": {
+        "name": "Order payments",
+        "record_schema_path": "schemas/entities/order-payment.schema.json",
+        "description": "Payments and refunds on an order: payment method, transaction type (0 payment, 1 refund). Amounts are not search fields. No card data.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 60,
+        "max_batch_size": 1000
+      },
+      "order_charges": {
+        "name": "Order charges",
+        "record_schema_path": "schemas/entities/order-charge.schema.json",
+        "description": "Fee, tax and commission lines on an order: performance, type, processing type, amount, net.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 60,
+        "max_batch_size": 500
+      },
+      "order_items": {
+        "name": "Order items",
+        "record_schema_path": "schemas/entities/order-item.schema.json",
+        "description": "Miscellaneous item lines on an order: item, type, amount, net, promo code.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 60,
+        "max_batch_size": 1000
+      },
+      "receipts": {
+        "name": "Receipts",
+        "record_schema_path": "schemas/entities/receipt.schema.json",
+        "description": "Gift tax receipts: order, order gift, receipt contact id, number, amount, date, state.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 60,
+        "max_batch_size": 1000
+      },
+      "gift_certificates": {
+        "name": "Gift certificates",
+        "record_schema_path": "schemas/entities/gift-certificate.schema.json",
+        "description": "Gift certificates / stored value: order, type, amount, balance. Certificate numbers are not requested.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 60,
+        "max_batch_size": 1000
+      },
+      "seat_inventory": {
+        "name": "Seat inventory",
+        "record_schema_path": "schemas/entities/seat-inventory.schema.json",
+        "description": "Seat inventory: one row per seat per performance, sold or not, with price zone (price_value_id) and hold (hold_value_id). Sold seats are order admissions.",
+        "supports_incremental": true,
+        "supports_full_sync": true,
+        "supports_webhook": false,
+        "default_sync_interval_minutes": 60,
+        "max_batch_size": 500
       }
     },
     "actions": [
@@ -385,6 +980,78 @@
       {
         "key": "audience_view_sync_order_gifts",
         "definition_path": "actions/sync-order-gifts/definition.json"
+      },
+      {
+        "key": "audience_view_sync_price_types",
+        "definition_path": "actions/sync-price-types/definition.json"
+      },
+      {
+        "key": "audience_view_sync_venues",
+        "definition_path": "actions/sync-venues/definition.json"
+      },
+      {
+        "key": "audience_view_sync_gift_levels",
+        "definition_path": "actions/sync-gift-levels/definition.json"
+      },
+      {
+        "key": "audience_view_sync_appeals",
+        "definition_path": "actions/sync-appeals/definition.json"
+      },
+      {
+        "key": "audience_view_sync_funds",
+        "definition_path": "actions/sync-funds/definition.json"
+      },
+      {
+        "key": "audience_view_sync_memberships",
+        "definition_path": "actions/sync-memberships/definition.json"
+      },
+      {
+        "key": "audience_view_sync_payment_methods",
+        "definition_path": "actions/sync-payment-methods/definition.json"
+      },
+      {
+        "key": "audience_view_sync_delivery_methods",
+        "definition_path": "actions/sync-delivery-methods/definition.json"
+      },
+      {
+        "key": "audience_view_sync_miscellaneous_items",
+        "definition_path": "actions/sync-miscellaneous-items/definition.json"
+      },
+      {
+        "key": "audience_view_sync_bundles",
+        "definition_path": "actions/sync-bundles/definition.json"
+      },
+      {
+        "key": "audience_view_sync_articles",
+        "definition_path": "actions/sync-articles/definition.json"
+      },
+      {
+        "key": "audience_view_sync_tickets",
+        "definition_path": "actions/sync-tickets/definition.json"
+      },
+      {
+        "key": "audience_view_sync_order_payments",
+        "definition_path": "actions/sync-order-payments/definition.json"
+      },
+      {
+        "key": "audience_view_sync_order_charges",
+        "definition_path": "actions/sync-order-charges/definition.json"
+      },
+      {
+        "key": "audience_view_sync_order_items",
+        "definition_path": "actions/sync-order-items/definition.json"
+      },
+      {
+        "key": "audience_view_sync_receipts",
+        "definition_path": "actions/sync-receipts/definition.json"
+      },
+      {
+        "key": "audience_view_sync_gift_certificates",
+        "definition_path": "actions/sync-gift-certificates/definition.json"
+      },
+      {
+        "key": "audience_view_sync_seat_inventory",
+        "definition_path": "actions/sync-seat-inventory/definition.json"
       }
     ],
     "workflow_runtime": "catalog_sync"

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:seat-inventory",
+  "title": "AudienceView seat inventory row",
+  "description": "Seat inventory: one row per seat per performance, sold or not, with price zone (price_value_id) and hold (hold_value_id). Sold seats are order admissions. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["admission_id"],
+  "properties": {
+    "admission_id": {
+      "type": ["string", "number", "null"]
+    },
+    "admission_performance_id": {
+      "type": ["string", "number", "null"]
+    },
+    "admission_seat_id": {
+      "type": ["string", "number", "null"]
+    },
+    "admission_price_value_id": {
+      "type": ["string", "number", "null"]
+    },
+    "admission_hold_value_id": {
+      "type": ["string", "number", "null"]
+    },
+    "admission_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}

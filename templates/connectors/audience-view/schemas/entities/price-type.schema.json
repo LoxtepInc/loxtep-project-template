@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:price-type",
+  "title": "AudienceView price types row",
+  "description": "Price type catalog: name, description, group. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["price_type_id"],
+  "properties": {
+    "price_type_id": {
+      "type": ["string", "number", "null"]
+    },
+    "price_type_name": {
+      "type": ["string", "number", "null"]
+    },
+    "price_type_description": {
+      "type": ["string", "number", "null"]
+    },
+    "price_type_group": {
+      "type": ["string", "number", "null"]
+    },
+    "price_type_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}

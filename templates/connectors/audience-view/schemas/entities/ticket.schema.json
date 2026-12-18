@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:ticket",
+  "title": "AudienceView tickets row",
+  "description": "Printed or scanned tickets: order, performance, price type, seat, status, scan (taken) date, ticket number. Barcodes are not requested. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["ticket_id"],
+  "properties": {
+    "ticket_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ticket_order_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ticket_performance_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ticket_price_type_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ticket_seat_id": {
+      "type": ["string", "number", "null"]
+    },
+    "ticket_status": {
+      "type": ["string", "number", "null"]
+    },
+    "ticket_taken_date": {
+      "type": ["string", "number", "null"]
+    },
+    "ticket_number": {
+      "type": ["string", "number", "null"]
+    },
+    "ticket_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}

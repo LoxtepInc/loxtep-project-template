@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:loxtep:connector:audience-view:entity:membership",
+  "title": "AudienceView memberships row",
+  "description": "Membership catalog: name, description, type. Values are the standard part of each WebAPI field.",
+  "type": "object",
+  "required": ["membership_id"],
+  "properties": {
+    "membership_id": {
+      "type": ["string", "number", "null"]
+    },
+    "membership_name": {
+      "type": ["string", "number", "null"]
+    },
+    "membership_description": {
+      "type": ["string", "number", "null"]
+    },
+    "membership_type": {
+      "type": ["string", "number", "null"]
+    },
+    "membership_audit_time": {
+      "type": ["string", "null"],
+      "description": "Last change, local Mountain time without zone. Sync watermark."
+    }
+  },
+  "additionalProperties": true
+}
