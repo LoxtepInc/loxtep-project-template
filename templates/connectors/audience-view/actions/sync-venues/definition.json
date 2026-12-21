@@ -67,7 +67,9 @@
         "Query::ResultMember::4::name": "venue_description",
         "Query::ResultMember::4::order": "4",
         "Query::ResultMember::5::name": "venue_audit_time",
-        "Query::ResultMember::5::order": "5"
+        "Query::ResultMember::5::order": "5",
+        "Query::OrderBy::2::name": "venue_id",
+        "Query::OrderBy::2::order": "1"
       },
       "actions": [
         {

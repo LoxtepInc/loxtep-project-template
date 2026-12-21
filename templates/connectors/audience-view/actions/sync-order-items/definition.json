@@ -73,7 +73,9 @@
         "Query::ResultMember::7::name": "orderitem_promo_code_id",
         "Query::ResultMember::7::order": "7",
         "Query::ResultMember::8::name": "orderitem_audit_time",
-        "Query::ResultMember::8::order": "8"
+        "Query::ResultMember::8::order": "8",
+        "Query::OrderBy::2::name": "orderitem_id",
+        "Query::OrderBy::2::order": "1"
       },
       "actions": [
         {

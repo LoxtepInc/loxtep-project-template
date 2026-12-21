@@ -103,7 +103,9 @@
         "Query::ResultMember::22::name": "contact_marketing_state",
         "Query::ResultMember::22::order": "22",
         "Query::ResultMember::23::name": "contact_audit_time",
-        "Query::ResultMember::23::order": "23"
+        "Query::ResultMember::23::order": "23",
+        "Query::OrderBy::2::name": "contact_id",
+        "Query::OrderBy::2::order": "1"
       },
       "actions": [
         {

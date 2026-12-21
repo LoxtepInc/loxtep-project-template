@@ -91,7 +91,9 @@
         "Query::ResultMember::16::name": "ordergift_membership_version_id",
         "Query::ResultMember::16::order": "16",
         "Query::ResultMember::17::name": "ordergift_audit_time",
-        "Query::ResultMember::17::order": "17"
+        "Query::ResultMember::17::order": "17",
+        "Query::OrderBy::2::name": "ordergift_id",
+        "Query::OrderBy::2::order": "1"
       },
       "actions": [
         {

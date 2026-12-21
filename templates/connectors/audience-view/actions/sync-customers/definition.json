@@ -85,7 +85,9 @@
         "Query::ResultMember::13::name": "customer_active_date",
         "Query::ResultMember::13::order": "13",
         "Query::ResultMember::14::name": "customer_audit_time",
-        "Query::ResultMember::14::order": "14"
+        "Query::ResultMember::14::order": "14",
+        "Query::OrderBy::2::name": "customer_id",
+        "Query::OrderBy::2::order": "1"
       },
       "actions": [
         {
