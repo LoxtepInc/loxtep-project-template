@@ -75,7 +75,9 @@
         "Query::ResultMember::8::name": "performance_end_date",
         "Query::ResultMember::8::order": "8",
         "Query::ResultMember::9::name": "performance_audit_time",
-        "Query::ResultMember::9::order": "9"
+        "Query::ResultMember::9::order": "9",
+        "Query::OrderBy::2::name": "performance_id",
+        "Query::OrderBy::2::order": "1"
       },
       "actions": [
         {

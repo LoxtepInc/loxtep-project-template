@@ -67,7 +67,9 @@
         "Query::ResultMember::4::name": "membership_type",
         "Query::ResultMember::4::order": "4",
         "Query::ResultMember::5::name": "membership_audit_time",
-        "Query::ResultMember::5::order": "5"
+        "Query::ResultMember::5::order": "5",
+        "Query::OrderBy::2::name": "membership_id",
+        "Query::OrderBy::2::order": "1"
       },
       "actions": [
         {

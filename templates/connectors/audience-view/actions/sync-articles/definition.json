@@ -67,7 +67,9 @@
         "Query::ResultMember::4::name": "article_state",
         "Query::ResultMember::4::order": "4",
         "Query::ResultMember::5::name": "article_audit_time",
-        "Query::ResultMember::5::order": "5"
+        "Query::ResultMember::5::order": "5",
+        "Query::OrderBy::2::name": "article_id",
+        "Query::OrderBy::2::order": "1"
       },
       "actions": [
         {

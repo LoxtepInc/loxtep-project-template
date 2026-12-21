@@ -67,7 +67,9 @@
         "Query::ResultMember::4::name": "price_type_group",
         "Query::ResultMember::4::order": "4",
         "Query::ResultMember::5::name": "price_type_audit_time",
-        "Query::ResultMember::5::order": "5"
+        "Query::ResultMember::5::order": "5",
+        "Query::OrderBy::2::name": "price_type_id",
+        "Query::OrderBy::2::order": "1"
       },
       "actions": [
         {

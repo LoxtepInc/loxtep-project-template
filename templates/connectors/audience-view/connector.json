@@ -5,7 +5,7 @@
   "slug": "audience-view",
   "name": "AudienceView Unlimited",
   "description": "Ingest every AudienceView Unlimited WebAPI v2 object the API user can search: patrons, orders, ticket sales, donations, performances, tickets, payments, charges, items, receipts, gift certificates, seat inventory and reference catalogs. Session login, search by last-change window, backfill then scheduled incremental pulls.",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "tags": ["audience-view", "audienceview", "ticketing", "performing-arts"],
   "use_cases": [
     "Backfill AudienceView customers, contacts, orders, order admissions, order gifts and performances from the earliest record, then pull only changed rows on a schedule."
@@ -55,7 +55,7 @@
     "required_permissions": [
       "Ingestion only. Do not map card numbers, PAN, or other payment secrets."
     ],
-    "version": "1.4.0",
+    "version": "1.4.1",
     "is_beta": true,
     "custom_settings_schema": {
       "base_url": {
@@ -145,7 +145,7 @@
   },
   "connector_package": {
     "schema_version": 1,
-    "package_version": "1.4.0",
+    "package_version": "1.4.1",
     "use_catalog_runtime": true,
     "description": "AudienceView Unlimited WebAPI v2 via CatalogRuntimeConnector. Session login, then window_page search on <object>_audit_time with a saved cursor.",
     "follow_up_notes": [
@@ -157,7 +157,8 @@
       "workflow_runtime catalog_sync: a workflow connection with sync_entity and a schedule runs this package on that schedule. A template change takes effect after the workflow is redeployed. Set backfill_reset_token on a connection to re-run its backfill.",
       "Contacts are defined but not bound to any USF connection yet (planned later phase). They come from ts_contact and link to customers by contact_parent_id. Addresses are not searchable by this user (address search objects return 4333); they appear only on a Customer load (get Addresses). ts_admission is seat inventory (one row per seat per performance, sold or not) and ts_gift is the giving-level catalog; neither is synced. Sales are ts_order_admission and donations are ts_order_gift.",
       "This WebAPI user cannot search ts_series (4333) or run map loadTotalAvailability (2005).",
-      "1.4.0 adds every object this WebAPI user can search: tickets, order payments, order charges, order items, receipts, gift certificates, seat inventory (ts_admission), and the price type, venue, gift level, appeal, fund, membership, payment method, delivery method, miscellaneous item, bundle and article catalogs. Ticket barcodes and gift certificate numbers are not requested. Blocked for this user (4333): price zones, hold values, promo codes, seats, series, agents. Seat labels, fund splits, payment amounts and program names exist only on record loads (order / program), which window_page search does not cover."
+      "1.4.0 adds every object this WebAPI user can search: tickets, order payments, order charges, order items, receipts, gift certificates, seat inventory (ts_admission), and the price type, venue, gift level, appeal, fund, membership, payment method, delivery method, miscellaneous item, bundle and article catalogs. Ticket barcodes and gift certificate numbers are not requested. Blocked for this user (4333): price zones, hold values, promo codes, seats, series, agents. Seat labels, fund splits, payment amounts and program names exist only on record loads (order / program), which window_page search does not cover.",
+      "1.4.1: every sync search also orders by the record id after <object>_audit_time. Many rows share one audit time (whole-day values from migrations), and paging on audit time alone returned some rows twice and skipped the same number (309 of 46,591 customers in 2004-01..02). With the id tie-break every row comes back once."
     ],
     "execution_policy": {
       "allowed_hosts_from_connection": ["base_url", "custom_settings.base_url"],
