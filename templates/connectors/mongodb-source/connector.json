@@ -4,8 +4,8 @@
   "catalog_visible": true,
   "slug": "mongodb-source",
   "name": "MongoDB Source Connector",
-  "description": "MongoDB collection discovery, finite snapshots/backfills, and durable change-stream CDC.",
-  "version": "1.0.0",
+  "description": "MongoDB collection discovery, snapshots, one-shot and scheduled settlement backfills, and durable change-stream CDC.",
+  "version": "1.1.0",
   "tags": [
     "mongodb-source",
     "mongodb",
@@ -80,7 +80,7 @@
       },
       "backfill": {
         "type": "string",
-        "help": "JSON: enabled, start_date (ISO), cursor_field, cursor_strategy (objectid_timestamp|date_field|explicit), tie_breaker_field."
+        "help": "JSON: enabled, start_date (ISO), cursor_field, cursor_strategy (objectid_timestamp|date_field|explicit), tie_breaker_field. Optional document_filter object with field and match (absent|date). For scheduled backfills set settlement_delay_seconds to an integer >= 0. Uses an exclusive rolling bound on ObjectId _id or a scalar date_field with _id tie-breaker. Omit the delay for one-shot behavior."
       },
       "max_records": {
         "type": "string",
@@ -95,7 +95,7 @@
         "help": "End CDC run after this many ms with no events (default 15000)."
       }
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "is_beta": false,
     "metadata": {
       "template_slug": "mongodb-source",
@@ -144,7 +144,7 @@
   },
   "connector_package": {
     "schema_version": 1,
-    "package_version": "1.0.0",
+    "package_version": "1.1.0",
     "platform_native_provider": "mongodb-source",
     "description": "Native MongoDB inbound connector using official change streams.",
     "follow_up_notes": [
