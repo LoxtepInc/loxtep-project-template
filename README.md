@@ -55,6 +55,28 @@ Catalog and workflow data product JSON under this repo includes an **`odps_docum
 
 **Example:** a workflow template lives at `templates/workflows/webhook-ingestion/workflow.json` (see that file for the full `template_type` / `entity` shape).
 
+## Source control (GitHub and Origin)
+
+This repository is Loxtep-owned content and stays on GitHub. The platform syncs
+`templates/` into the template catalog from here, whichever source control
+provider a customer project uses.
+
+A customer project can store its code on GitHub or on
+[Origin](https://origin.cursor.com). Starters and catalog templates are
+provider-neutral: nothing under `templates/` names a provider.
+
+- **GitHub:** pick a starter at project creation, or import an existing
+  repository.
+- **Origin:** Loxtep binds an existing Origin repository. It cannot create or
+  import one yet, and a starter cannot be combined with a repository at
+  creation. To start an Origin project from a starter, create the project from
+  the starter with no repository, bind the Origin repository in **Project
+  settings**, then **Push**. The Loxtep Origin app must be installed on the
+  repository's namespace (**Settings → Integrations**).
+- Pushes to the bound branch sync back to Loxtep for both providers. GitHub
+  uses a per-repository webhook; Origin delivers pushes through the Loxtep
+  Origin app, so an Origin repository needs no webhook or CI secret.
+
 ## File naming conventions
 
 - **Entity files:** `{kebab-case-name}.json`
