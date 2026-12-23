@@ -1,0 +1,14 @@
+{
+  "key": "roller_venue",
+  "name": "Read the authenticated venue",
+  "version": "0.1.0",
+  "type": "action",
+  "annotations": {"read_only": true, "destructive": false},
+  "input_schema": {"type": "object", "properties": {}, "additionalProperties": false},
+  "execution": {
+    "protocol": "catalog_http_get",
+    "method": "GET",
+    "base_url_template": "https://api.roller.app",
+    "path": "/venues/me"
+  }
+}

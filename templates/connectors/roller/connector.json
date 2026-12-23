@@ -1,0 +1,109 @@
+{
+  "$schema": "https://loxtep.io/schemas/template/connector.json",
+  "template_type": "connector",
+  "catalog_visible": false,
+  "slug": "roller",
+  "name": "ROLLER",
+  "description": "Read complete ROLLER venue item pages with a separate protected login for each installation.",
+  "version": "0.1.0",
+  "tags": ["roller", "venues"],
+  "use_cases": ["Preserve item order, repeated items and pagination totals in each venue snapshot."],
+  "entity": {
+    "connector_id": "{{CONNECTOR_ID}}",
+    "organization_id": "{{ORGANIZATION_ID}}",
+    "project_id": "{{PROJECT_ID}}",
+    "connector_type": "roller",
+    "name": "ROLLER",
+    "description": "Use the ROLLER client ID as username and client secret as password for session login.",
+    "category": "custom",
+    "icon_url": "https://www.google.com/s2/favicons?domain=roller.software&sz=128",
+    "documentation_url": "https://docs.roller.app/",
+    "auth_type": "basic",
+    "oauth_config": null,
+    "supported_directions": ["inbound"],
+    "supported_entities": ["product_pages"],
+    "supports_webhooks": false,
+    "supports_polling": true,
+    "required_scopes": null,
+    "version": "0.1.0",
+    "is_beta": true,
+    "metadata": {
+      "template_slug": "roller",
+      "trigger_config_spec": {
+        "required": ["sync_entity"],
+        "optional": [],
+        "fields": {
+          "sync_entity": {
+            "type": "string",
+            "description": "Complete pages from the ROLLER item catalog.",
+            "enum": ["product_pages"],
+            "default": "product_pages"
+          }
+        }
+      }
+    },
+    "created_at": "{{CREATED_AT}}",
+    "updated_at": "{{UPDATED_AT}}"
+  },
+  "connection_template": {
+    "type": "api",
+    "configuration": {
+      "auth_type": "basic",
+      "username": "{{API_USERNAME}}",
+      "password": "{{API_PASSWORD}}"
+    }
+  },
+  "placeholders": {
+    "{{CONNECTOR_ID}}": "Generated connector ID",
+    "{{ORGANIZATION_ID}}": "Organization ID",
+    "{{PROJECT_ID}}": "Project ID",
+    "{{API_USERNAME}}": "ROLLER client ID from the installation's protected connector",
+    "{{API_PASSWORD}}": "ROLLER client secret from the installation's protected connector",
+    "{{CREATED_AT}}": "Creation time",
+    "{{UPDATED_AT}}": "Update time"
+  },
+  "connector_package": {
+    "schema_version": 1,
+    "package_version": "0.1.0",
+    "use_catalog_runtime": true,
+    "workflow_runtime": "catalog_sync",
+    "execution_policy": {
+      "allowed_host_suffixes": ["api.roller.app"],
+      "allowed_path_patterns": ["^/token$", "^/venues/me$", "^/data/products$"]
+    },
+    "session_auth": {
+      "login": {
+        "method": "POST",
+        "base_url_template": "https://api.roller.app",
+        "path": "/token",
+        "static_headers": {"Content-Type": "application/json", "Accept": "application/json"},
+        "json_body": {"client_id": "{{connection.username}}", "client_secret": "{{connection.password}}"}
+      },
+      "token_from_body": {"body_path": "access_token", "header": "Authorization", "prefix": "Bearer "}
+    },
+    "connection_probe": {
+      "action_key": "roller_venue",
+      "records_path": "",
+      "required_field": "id",
+      "account_info_mapping": {"venue_id": "id"}
+    },
+    "sync_plan": {
+      "entities": {
+        "product_pages": {
+          "fetch_action_key": "roller_product_pages",
+          "records_path": "",
+          "pagination": "query_page",
+          "page_query_param": "pageNumber",
+          "page_meta_current_path": "currentPage",
+          "page_meta_total_pages_path": "totalPages",
+          "page_size_max": 500,
+          "sync_input_defaults": {"limit": 500}
+        }
+      }
+    },
+    "actions": [
+      {"key": "roller_venue", "definition_path": "actions/venue/definition.json"},
+      {"key": "roller_product_pages", "definition_path": "actions/product-pages/definition.json"}
+    ]
+  }
+}

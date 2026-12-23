@@ -1,0 +1,22 @@
+{
+  "key": "roller_product_pages",
+  "name": "Read a page of venue items",
+  "version": "0.1.0",
+  "type": "action",
+  "annotations": {"read_only": true, "destructive": false},
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "limit": {"type": "integer", "minimum": 1, "maximum": 500},
+      "pageNumber": {"type": "integer", "minimum": 1}
+    }
+  },
+  "execution": {
+    "protocol": "catalog_http_get",
+    "method": "GET",
+    "base_url_template": "https://api.roller.app",
+    "path": "/data/products",
+    "query_mapping": {"pageNumber": "input.pageNumber", "pageSize": "input.limit"}
+  }
+}
